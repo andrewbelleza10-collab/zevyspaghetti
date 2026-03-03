@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dynamic Nutrition Label</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+body { font-family: "Inter", sans-serif; background:#f1f5f9; }
+.label-title { font-family: "Archivo Black", sans-serif; }
+input { width:70px; border:1px solid #ccc; padding:2px 4px; margin-right:5px; }
+</style>
+</head>
+<body class="p-6">
+
+<div class="max-w-5xl mx-auto flex flex-col lg:flex-row gap-8">
+
+<!-- LABEL -->
+<div class="bg-white border-4 border-black p-4 max-w-md w-full">
+  <div class="label-title text-4xl mb-2">Nutrition Facts</div>
+
+  <div class="border-b-8 border-black pb-2 mb-2">
+    <div class="flex justify-between items-baseline">
+      <span class="font-bold">Serving size</span>
+      <span id="servingSize">100g</span>
+    </div>
+  </div>
+
+  <div class="border-b-4 border-black pb-2 mb-2">
+    <div class="text-sm font-bold">Amount per serving</div>
+    <div class="flex justify-between items-baseline">
+      <span class="label-title text-3xl">Calories</span>
+      <span id="calories" class="label-title text-4xl">200</span>
+    </div>
+  </div>
+
+  <div class="text-sm space-y-1">
+
+    <div class="flex justify-between border-b">
+      <span><b>Total Fat</b> <span id="fatVal">8</span>g</span>
+      <span id="fatPct">10%</span>
+    </div>
+
+    <div class="flex justify-between border-b">
+      <span><b>Cholesterol</b> <span id="cholVal">30</span>mg</span>
+      <span id="cholPct">10%</span>
+    </div>
+
+    <div class="flex justify-between border-b">
+      <span><b>Sodium</b> <span id="sodiumVal">150</span>mg</span>
+      <span id="sodiumPct">7%</span>
+    </div>
+
+    <div class="flex justify-between border-b">
+      <span><b>Total Carbs</b> <span id="carbVal">30</span>g</span>
+      <span id="carbPct">11%</span>
+    </div>
+
+    <div class="flex justify-between border-b">
+      <span><b>Protein</b> <span id="proteinVal">10</span>g</span>
+      <span id="proteinPct">20%</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div class="bg-white p-6 rounded-xl shadow w-full max-w-md">
+  <h2 class="text-xl font-bold mb-4">Edit Values</h2>
+
+  <div class="space-y-3">
+
+    <div>
+      Calories: <span id="calcCalories">Auto</span>
+    </div>
+
+    <div>
+      Total Fat (g):
+      <input type="number" id="inputFat" value="8">
+      Fat %: <span id="fatPctEdit">10%</span>
+    </div>
+
+    <div>
+      Cholesterol (mg):
+      <input type="number" id="inputChol" value="30">
+      Cholesterol %: <span id="cholPctEdit">10%</span>
+    </div>
+
+    <div>
+      Sodium (mg):
+      <input type="number" id="inputSodium" value="150">
+      Sodium %: <span id="sodiumPctEdit">7%</span>
+    </div>
+
+    <div>
+      Total Carbs (g):
+      <input type="number" id="inputCarb" value="30">
+    </div>
+
+    <div>
+      Protein (g):
+      <input type="number" id="inputProtein" value="10">
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+// Daily values for % calculation
+const dailyValues = {
+  calories: 2000,
+  fat: 65,
+  cholesterol: 300,
+  sodium: 2400,
+  carbs: 300,
+  protein: 50
+};
+
+const inputs = {
+  fat: document.getElementById('inputFat'),
+  chol: document.getElementById('inputChol'),
+  sodium: document.getElementById('inputSodium'),
+  carb: document.getElementById('inputCarb'),
+  protein: document.getElementById('inputProtein')
+};
+
+// Function to update label values
+function updateLabel() {
+  const fat = Number(inputs.fat.value);
+  const chol = Number(inputs.chol.value);
+  const sodium = Number(inputs.sodium.value);
+  const carb = Number(inputs.carb.value);
+  const protein = Number(inputs.protein.value);
+
+  // Update text
+  document.getElementById('fatVal').innerText = fat;
+  document.getElementById('cholVal').innerText = chol;
+  document.getElementById('sodiumVal').innerText = sodium;
+  document.getElementById('carbVal').innerText = carb;
+  document.getElementById('proteinVal').innerText = protein;
+
+  // Calculate %DV
+  document.getElementById('fatPct').innerText = Math.round(fat/dailyValues.fat*100) + '%';
+  document.getElementById('cholPct').innerText = Math.round(chol/dailyValues.chol*100) + '%';
+  document.getElementById('sodiumPct').innerText = Math.round(sodium/dailyValues.sodium*100) + '%';
+  document.getElementById('carbPct').innerText = Math.round(carb/dailyValues.carbs*100) + '%';
+  document.getElementById('proteinPct').innerText = Math.round(protein/dailyValues.protein*100) + '%';
+
+  // Update edit panel
+  document.getElementById('fatPctEdit').innerText = Math.round(fat/dailyValues.fat*100) + '%';
+  document.getElementById('cholPctEdit').innerText = Math.round(chol/dailyValues.chol*100) + '%';
+  document.getElementById('sodiumPctEdit').innerText = Math.round(sodium/dailyValues.sodium*100) + '%';
+
+  // Calculate total calories: fat=9, protein=4, carbs=4 kcal/g
+  const totalCalories = fat*9 + carb*4 + protein*4;
+  document.getElementById('calories').innerText = totalCalories;
+  document.getElementById('calcCalories').innerText = totalCalories;
+}
+
+// Attach event listeners
+Object.values(inputs).forEach(input => {
+  input.addEventListener('input', updateLabel);
+});
+
+// Initial update
+updateLabel();
+</script>
+
+</body>
+</html>
